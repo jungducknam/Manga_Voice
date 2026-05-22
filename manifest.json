@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Manga Voice",
+  "version": "0.1.0",
+  "description": "Detects manga and webtoon sound-effect text in the current viewport and plays matching local audio.",
+  "permissions": ["activeTab", "scripting", "storage", "offscreen"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Manga Voice"
+  },
+  "background": {
+    "service_worker": "assets/serviceWorker.js",
+    "type": "module"
+  },
+  "options_page": "options.html",
+  "web_accessible_resources": [
+    {
+      "resources": ["assets/content.js", "assets/tesseract/*", "assets/tessdata/*", "assets/sounds/*"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}
