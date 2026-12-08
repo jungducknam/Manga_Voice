@@ -7,7 +7,8 @@ export type SfxCategory =
   | 'heartbeat'
   | 'electric'
   | 'liquid'
-  | 'ambient';
+  | 'ambient'
+  | 'emphasis';
 
 export type BBox = {
   x: number;

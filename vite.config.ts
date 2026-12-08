@@ -1,5 +1,5 @@
 import react from '@vitejs/plugin-react';
-import { copyFileSync, mkdirSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 
@@ -11,8 +11,27 @@ function copyManifestPlugin() {
     closeBundle() {
       copyFileSync(resolve(root, 'manifest.json'), resolve(root, 'dist/manifest.json'));
       copyTesseractAssets();
+      copySoundAssets();
     },
   };
+}
+
+function copySoundAssets(): void {
+  const sourceDir = resolve(root, 'sounds');
+  if (!existsSync(sourceDir)) {
+    return;
+  }
+
+  const outputDir = resolve(root, 'dist/assets/sounds');
+  mkdirSync(outputDir, { recursive: true });
+
+  for (const fileName of readdirSync(sourceDir)) {
+    if (!/\.(mp3|wav|ogg|webm)$/i.test(fileName)) {
+      continue;
+    }
+
+    copyFileSync(resolve(sourceDir, fileName), resolve(outputDir, fileName));
+  }
 }
 
 function copyTesseractAssets(): void {

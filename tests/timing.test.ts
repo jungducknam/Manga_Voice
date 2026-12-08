@@ -21,6 +21,15 @@ function candidateAt(pageY: number): SfxCandidate {
   };
 }
 
+function emphasisCandidateAt(pageY: number): SfxCandidate {
+  return {
+    ...candidateAt(pageY),
+    rawText: '고금제일검이라',
+    normalizedText: '고금제일검이라',
+    category: 'emphasis',
+  };
+}
+
 function scroll(overrides: Partial<ScrollState> = {}): ScrollState {
   return {
     velocityPxPerMs: 0,
@@ -40,6 +49,13 @@ describe('shouldPlayCandidate', () => {
   it('rejects candidates above or below the active viewport band', () => {
     expect(shouldPlayCandidate(candidateAt(1360), viewport, scroll()).shouldPlay).toBe(false);
     expect(shouldPlayCandidate(candidateAt(1825), viewport, scroll()).shouldPlay).toBe(false);
+  });
+
+  it('plays emphasis candidates in the upper reading area', () => {
+    expect(shouldPlayCandidate(emphasisCandidateAt(1200), viewport, scroll())).toEqual({
+      shouldPlay: true,
+      delayMs: 0,
+    });
   });
 
   it('rejects fast scrolling until the page has become idle', () => {

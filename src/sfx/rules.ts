@@ -16,7 +16,7 @@ export const SFX_RULES: SfxRule[] = [
   },
   {
     category: 'whoosh',
-    patterns: [/휘+이*|휙|슈+|쓔+|스윽|WHOOSH|SWOOSH|SWISH/i],
+    patterns: [/휘+이*|휙|후+우+|우우+|슈+|쓔+|스윽|WHOOSH|SWOOSH|SWISH/i],
   },
   {
     category: 'slash',

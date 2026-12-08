@@ -1,5 +1,7 @@
 import { CaptureScheduler } from './captureScheduler';
 import { clearDebugOverlay, renderDebugOverlay } from './debugOverlay';
+import { logDebugRecognition } from './debugLogging';
+import { createEmphasisBubbleCandidate } from './emphasisBubble';
 import { ViewportTracker } from './viewportTracker';
 import { extractTextCandidatesFromScreenshot } from '../vision/candidateExtractor';
 import { classifySfxCandidate } from '../sfx/classifier';
@@ -44,7 +46,7 @@ async function captureAndAnalyze(): Promise<void> {
 
     const textCandidates = await extractTextCandidatesFromScreenshot(response.data.dataUrl, settings);
     const currentViewport = viewport();
-    const classified = textCandidates
+    const classifiedSfx = textCandidates
       .map((candidate) =>
         classifySfxCandidate(
           {
@@ -59,12 +61,15 @@ async function captureAndAnalyze(): Promise<void> {
         ),
       )
       .filter((candidate): candidate is SfxCandidate => candidate !== null);
+    const emphasisCandidate = createEmphasisBubbleCandidate(textCandidates, currentViewport, Date.now());
+    const playbackCandidates = emphasisCandidate ? [emphasisCandidate] : classifiedSfx;
 
     if (settings.debugOverlay) {
-      renderDebugOverlay(classified);
+      logDebugRecognition(textCandidates, playbackCandidates);
+      renderDebugOverlay(playbackCandidates);
     }
 
-    for (const candidate of classified) {
+    for (const candidate of playbackCandidates) {
       const decision = shouldPlayCandidate(candidate, currentViewport, tracker.getScrollState());
       if (!decision.shouldPlay || !dedupeStore.canPlay(candidate)) {
         continue;

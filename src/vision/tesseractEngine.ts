@@ -19,6 +19,23 @@ type TesseractWord = {
   };
 };
 
+type TesseractLine = {
+  words?: TesseractWord[];
+};
+
+type TesseractParagraph = {
+  lines?: TesseractLine[];
+};
+
+type TesseractBlock = {
+  paragraphs?: TesseractParagraph[];
+};
+
+type TesseractData = {
+  words?: TesseractWord[];
+  blocks?: TesseractBlock[];
+};
+
 let workerPromise: Promise<unknown> | undefined;
 
 async function getWorker(languages: string[]): Promise<unknown> {
@@ -29,7 +46,7 @@ async function getWorker(languages: string[]): Promise<unknown> {
       workerPath: chrome.runtime.getURL('assets/tesseract/worker.min.js'),
       corePath: chrome.runtime.getURL('assets/tesseract'),
       langPath: chrome.runtime.getURL('assets/tessdata'),
-      workerBlobURL: false,
+      workerBlobURL: true,
     });
     const configurableWorker = worker as { setParameters?: (parameters: Record<string, string>) => Promise<void> };
     await configurableWorker.setParameters?.({ tessedit_pageseg_mode: '11' });
@@ -42,10 +59,14 @@ async function getWorker(languages: string[]): Promise<unknown> {
 export async function recognizeTextCandidates(dataUrl: string, languages: string[]): Promise<OcrTextCandidate[]> {
   try {
     const worker = (await getWorker(languages)) as {
-      recognize: (image: string) => Promise<{ data?: { words?: TesseractWord[] } }>;
+      recognize: (
+        image: string,
+        options?: Record<string, unknown>,
+        output?: Record<string, boolean>,
+      ) => Promise<{ data?: TesseractData }>;
     };
-    const result = await worker.recognize(dataUrl);
-    const words = result.data?.words ?? [];
+    const result = await worker.recognize(dataUrl, {}, { text: true, blocks: true });
+    const words = extractWords(result.data);
 
     return words
       .filter((word) => word.text && word.bbox)
@@ -57,9 +78,31 @@ export async function recognizeTextCandidates(dataUrl: string, languages: string
           width: (word.bbox?.x1 ?? 0) - (word.bbox?.x0 ?? 0),
           height: (word.bbox?.y1 ?? 0) - (word.bbox?.y0 ?? 0),
         },
-        ocrConfidence: word.confidence,
+        ocrConfidence: normalizeConfidence(word.confidence),
       }));
-  } catch {
+  } catch (error) {
+    console.warn('[Comic SFX Player] OCR recognition failed', error);
     return [];
   }
+}
+
+function extractWords(data: TesseractData | undefined): TesseractWord[] {
+  if (data?.words?.length) {
+    return data.words;
+  }
+
+  return (
+    data?.blocks?.flatMap((block) =>
+      block.paragraphs?.flatMap((paragraph) => paragraph.lines?.flatMap((line) => line.words ?? []) ?? []) ?? [],
+    ) ?? []
+  );
+}
+
+function normalizeConfidence(confidence: number | undefined): number | undefined {
+  if (confidence === undefined) {
+    return undefined;
+  }
+
+  const normalized = confidence > 1 ? confidence / 100 : confidence;
+  return Math.max(0, Math.min(1, normalized));
 }

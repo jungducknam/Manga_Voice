@@ -48,7 +48,7 @@ export function playProceduralSfx(context: AudioContext, category: SfxCategory, 
     return;
   }
 
-  if (category === 'whoosh' || category === 'slash') {
+  if (category === 'whoosh' || category === 'slash' || category === 'emphasis') {
     playNoise(context, 0.28 + intensity * 0.55, output, 'highpass', category === 'slash' ? 1400 : 600);
     return;
   }

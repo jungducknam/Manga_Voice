@@ -48,6 +48,20 @@ describe('classifySfxCandidate', () => {
     expect(candidate?.category).toBe('whoosh');
   });
 
+  it('classifies breath-like 후우우... as whoosh', () => {
+    const candidate = classify('후우우...', { x: 80, y: 120, width: 330, height: 120 });
+
+    expect(candidate).not.toBeNull();
+    expect(candidate?.category).toBe('whoosh');
+  });
+
+  it('classifies large OCR-fragmented 우우 as whoosh', () => {
+    const candidate = classify('우우', { x: 80, y: 120, width: 180, height: 100 }, 0.87);
+
+    expect(candidate).not.toBeNull();
+    expect(candidate?.category).toBe('whoosh');
+  });
+
   it('classifies 두근두근 as heartbeat', () => {
     const candidate = classify('두근두근', { x: 80, y: 120, width: 260, height: 115 });
 

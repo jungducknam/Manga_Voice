@@ -13,6 +13,8 @@ export type PlaybackDecision = {
 
 const MIN_CENTER_RATIO = 0.42;
 const MAX_CENTER_RATIO = 0.82;
+const EMPHASIS_MIN_CENTER_RATIO = 0.12;
+const EMPHASIS_MAX_CENTER_RATIO = 0.9;
 const LOWER_VIEWPORT_DELAY_RATIO = 0.72;
 const LOWER_VIEWPORT_DELAY_MS = 120;
 const FAST_SCROLL_VELOCITY_PX_PER_MS = 1;
@@ -32,8 +34,10 @@ export function shouldPlayCandidate(
 
   const candidateCenterY = candidate.pageY + candidate.bbox.height / 2;
   const centerRatio = (candidateCenterY - viewport.scrollY) / viewport.height;
+  const minCenterRatio = candidate.category === 'emphasis' ? EMPHASIS_MIN_CENTER_RATIO : MIN_CENTER_RATIO;
+  const maxCenterRatio = candidate.category === 'emphasis' ? EMPHASIS_MAX_CENTER_RATIO : MAX_CENTER_RATIO;
 
-  if (centerRatio < MIN_CENTER_RATIO || centerRatio > MAX_CENTER_RATIO) {
+  if (centerRatio < minCenterRatio || centerRatio > maxCenterRatio) {
     return { shouldPlay: false, delayMs: 0, reason: 'viewport' };
   }
 
